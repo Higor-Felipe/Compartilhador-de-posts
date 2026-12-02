@@ -1,0 +1,30 @@
+# Ambientes virtuais
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs e Editores
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Bytecode e Cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller / Build do Executável
+dist/
+build/
+*.spec
+
+# Logs e arquivos temporários locais
+*.log
+debug_*.png
+
+# Arquivos do sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store

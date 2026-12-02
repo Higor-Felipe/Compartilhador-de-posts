@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="token" content="{{TOKEN}}">
+  <title>Compartilhador de Facebook</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Ícones (usados com <use href="#i-nome">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 19 12 7 20 7 4"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  </svg>
+
+  <main class="pagina">
+    <header class="topo">
+      <h1>Compartilhe com seus grupos</h1>
+      <p>Adicione os links das suas postagens. Ajuste as opções só se precisar.</p>
+    </header>
+
+    <div class="grade">
+      <!-- ============ Coluna principal ============ -->
+      <section class="cartao" aria-labelledby="titulo-links">
+        <div class="cartao-topo">
+          <h2 id="titulo-links">Links das postagens</h2>
+          <span id="dica-links" class="dica">Comece com um link</span>
+        </div>
+
+        <div id="lista-links" class="lista-links"></div>
+
+        <button type="button" id="btn-add" class="btn-texto">
+          <svg class="ic"><use href="#i-plus"/></svg> Adicionar link
+        </button>
+
+        <!-- Configurações (recolhível) -->
+        <div class="config" id="config">
+          <button type="button" class="config-cab" id="btn-config" aria-expanded="false" aria-controls="config-corpo">
+            <svg class="ic ic-cinza"><use href="#i-sliders"/></svg>
+            <span class="config-titulo">
+              <strong>Configurações</strong>
+              <small id="resumo-config"></small>
+            </span>
+            <span class="config-acao"><span id="txt-config">Mostrar</span><svg class="ic ic-seta"><use href="#i-chevron"/></svg></span>
+          </button>
+
+          <div class="config-corpo" id="config-corpo" hidden>
+            <fieldset class="grupo">
+              <legend>Como distribuir os compartilhamentos?</legend>
+              <label class="opcao">
+                <input type="radio" name="modo" value="dividir" checked>
+                <span><b>Dividir os compartilhamentos do dia entre os links</b><small>Todos os links são compartilhados no mesmo dia.</small></span>
+              </label>
+              <label class="opcao">
+                <input type="radio" name="modo" value="alternar">
+                <span><b>Alternar: um link por dia</b><small>Hoje o primeiro, amanhã o segundo e assim por diante.</small></span>
+              </label>
+            </fieldset>
+
+            <div class="campos">
+              <label class="campo"><span>Limite diário total</span>
+                <div class="entrada"><input type="number" id="limite" min="1" max="1000" inputmode="numeric"><em>envios</em></div>
+              </label>
+              <label class="campo"><span>Entre grupos · mínimo</span>
+                <div class="entrada"><input type="number" id="pmin" min="1" max="3600" inputmode="numeric"><em>segundos</em></div>
+              </label>
+              <label class="campo"><span>Entre grupos · máximo</span>
+                <div class="entrada"><input type="number" id="pmax" min="1" max="3600" inputmode="numeric"><em>segundos</em></div>
+              </label>
+            </div>
+
+            <label class="check"><input type="checkbox" id="atualizar"> Atualizar a lista de grupos antes de começar</label>
+          </div>
+        </div>
+
+        <div class="aviso" role="note">
+          <svg class="ic"><use href="#i-alert"/></svg>
+          <span>Intervalos curtos e muitos envios por dia aumentam o risco de bloqueio da conta. Compartilhe com cuidado.</span>
+        </div>
+
+        <p id="erro" class="erro" role="alert" hidden></p>
+
+        <div class="rodape">
+          <p>As postagens serão enviadas aos grupos de que sua conta participa.</p>
+          <button type="button" id="btn-iniciar" class="btn-primario" disabled>
+            <svg class="ic"><use href="#i-play"/></svg> Iniciar
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ Coluna lateral ============ -->
+      <aside class="lateral">
+        <section class="cartao andamento" aria-labelledby="titulo-andamento">
+          <div class="cartao-topo">
+            <h2 id="titulo-andamento">Andamento</h2>
+            <svg class="ic ic-cinza"><use href="#i-activity"/></svg>
+          </div>
+
+          <p class="status"><i id="ponto" class="ponto"></i><span id="status-txt">Aguardando links</span></p>
+          <p class="numero" id="numero">0</p>
+          <p class="legenda">compartilhamentos realizados</p>
+          <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barra"></i></div>
+
+          <p class="mensagem" id="mensagem">Nenhum envio iniciado. Acompanhe o progresso por aqui, sem precisar abrir os registros.</p>
+
+          <button type="button" id="btn-detalhes" class="btn-link-mini">Ver detalhes</button>
+          <pre id="detalhes" class="detalhes" hidden></pre>
+
+          <div class="acoes">
+            <button type="button" id="btn-parar" class="btn-contorno" disabled>
+              <svg class="ic"><use href="#i-square"/></svg> Parar
+            </button>
+            <button type="button" id="btn-trocar" class="btn-link-mini">Trocar de conta</button>
+          </div>
+        </section>
+
+        <div class="nota">
+          <svg class="ic ic-cinza"><use href="#i-info"/></svg>
+          <div>
+            <strong>Na primeira vez</strong>
+            <p>Ao iniciar, faça login no Facebook no navegador que será aberto. Conclua a verificação em duas etapas, se necessário, e mantenha a janela aberta.</p>
+          </div>
+        </div>
+        <div class="nota">
+          <svg class="ic ic-cinza"><use href="#i-info"/></svg>
+          <div>
+            <strong>Enquanto compartilha</strong>
+            <p>Você pode usar o computador normalmente. Deixe a janela do Facebook aberta, sem minimizar nem fechar, e não clique dentro dela.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Pergunta exibida quando o compartilhamento termina -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <h3 id="modal-titulo">Compartilhamento concluído</h3>
+      <p id="modal-texto"></p>
+      <p class="modal-pergunta">Deseja trocar de conta?</p>
+      <ul>
+        <li><b>Trocar de conta:</b> sai (logout) da conta conectada agora.</li>
+        <li><b>Manter a conta:</b> continua conectado na mesma conta.</li>
+      </ul>
+      <div class="modal-acoes">
+        <button type="button" class="btn-contorno" id="modal-manter">Manter a conta</button>
+        <button type="button" class="btn-primario" id="modal-trocar">Trocar de conta</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
